@@ -339,7 +339,7 @@ function Home() {
   });
 
   const stats = useMemo(() => [
-    { label: "Active Seniors", numericValue: globalStats.seniorsCount, suffix: "+", icon: "users" },
+    { label: "Active Seniors", numericValue:31, suffix: "+", icon: "users" },
     { label: "Colleges", numericValue: globalStats.collegesCount, suffix: globalStats.collegesCount > 6 ? "+" : "", icon: "campus" },
     { label: "Success Stories", numericValue: globalStats.sessionsCount, suffix: "", displayAs: globalStats.sessionsCount >= 1000 ? `${(globalStats.sessionsCount / 1000).toFixed(1)}k` : undefined, icon: "spark" },
   ], [globalStats]);
