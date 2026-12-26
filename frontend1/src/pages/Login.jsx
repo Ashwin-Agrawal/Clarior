@@ -26,7 +26,68 @@ function Login() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [googleClientId, setGoogleClientId] = useState("");
+    const [resetOpen, setResetOpen] = useState(false);
+    const [resetStep, setResetStep] = useState("request"); // "request" | "verify"
+    const [resetEmail, setResetEmail] = useState("");
+    const [resetOtp, setResetOtp] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+    const [resetLoading, setResetLoading] = useState(false);
+    const [resetMsg, setResetMsg] = useState("");
+    const [resetError, setResetError] = useState("");
     const currentYear = new Date().getFullYear();
+
+    const openResetModal = () => {
+      setResetEmail(email || "");
+      setResetOtp("");
+      setNewPassword("");
+      setResetMsg("");
+      setResetError("");
+      setResetStep("request");
+      setResetOpen(true);
+    };
+
+    const handleRequestResetOtp = async () => {
+      if (!resetEmail.trim()) {
+        setResetError("Please enter your registered email address.");
+        return;
+      }
+      try {
+        setResetLoading(true);
+        setResetError("");
+        setResetMsg("");
+        const res = await api.post("/auth/forgot-password", { email: resetEmail.trim() });
+        setResetMsg(res.data?.message || "If an account exists, a 6-digit OTP has been sent.");
+        setResetStep("verify");
+      } catch (err) {
+        setResetError(err?.response?.data?.message || "Failed to send reset OTP.");
+      } finally {
+        setResetLoading(false);
+      }
+    };
+
+    const handleConfirmResetPassword = async () => {
+      if (!resetOtp.trim() || newPassword.length < 6) {
+        setResetError("Enter the 6-digit OTP and a new password (min 6 characters).");
+        return;
+      }
+      try {
+        setResetLoading(true);
+        setResetError("");
+        await api.post("/auth/reset-password", {
+          email: resetEmail.trim(),
+          otp: resetOtp.trim(),
+          newPassword,
+        });
+        setEmail(resetEmail.trim());
+        setResetOpen(false);
+        setError("");
+        setResetMsg("Password reset successful! You can now log in.");
+      } catch (err) {
+        setResetError(err?.response?.data?.message || "Invalid or expired OTP.");
+      } finally {
+        setResetLoading(false);
+      }
+    };
   
     const handleLogin = async () => {
       try {
@@ -205,6 +266,15 @@ function Login() {
               <p className="text-muted mt-2 text-sm">Your clarity journey continues here.</p>
             </div>
   
+            {resetMsg && !resetOpen && (
+              <div className="mb-5 flex items-center gap-2.5 text-sm text-success bg-success/8 border border-success/25 rounded-xl px-4 py-3 animate-scale-in">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20" className="flex-shrink-0">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                {resetMsg}
+              </div>
+            )}
+
             {error && (
               <div className="mb-5 flex items-center gap-2.5 text-sm text-danger bg-danger/8 border border-danger/25 rounded-xl px-4 py-3 animate-scale-in">
                 <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20" className="flex-shrink-0">
@@ -234,8 +304,9 @@ function Login() {
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label htmlFor="login-password" className="text-sm font-bold text-fg">Password</label>
-                  <button 
-                    onClick={() => setError("Password reset coming soon. Contact support@clarior.in")}
+                  <button
+                    type="button"
+                    onClick={openResetModal}
                     className="text-xs font-semibold text-primary hover:underline cursor-pointer"
                   >
                     Forgot password?
@@ -309,6 +380,95 @@ function Login() {
             </div>
           </div>
         </div>
+
+        {resetOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4">
+            <div className="w-full max-w-md rounded-3xl border border-border bg-surface p-6 sm:p-7 shadow-2xl animate-scale-in">
+              <div className="flex items-start justify-between gap-4 mb-5">
+                <div>
+                  <h2 className="text-xl font-black text-fg">Reset Password</h2>
+                  <p className="text-xs text-muted mt-1">
+                    {resetStep === "request"
+                      ? "We will send a 6-digit OTP to your registered email."
+                      : "Enter the 6-digit OTP sent to your email and your new password."}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setResetOpen(false)}
+                  className="h-8 w-8 rounded-full border border-border flex items-center justify-center text-muted hover:text-fg cursor-pointer"
+                  aria-label="Close modal"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              {resetError && (
+                <div className="mb-4 text-xs font-semibold text-danger bg-danger/10 border border-danger/25 rounded-xl px-3.5 py-2.5">
+                  {resetError}
+                </div>
+              )}
+              {resetMsg && (
+                <div className="mb-4 text-xs font-semibold text-success bg-success/10 border border-success/25 rounded-xl px-3.5 py-2.5">
+                  {resetMsg}
+                </div>
+              )}
+
+              <div className="space-y-4">
+                <Input
+                  label="Registered Email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  disabled={resetStep === "verify"}
+                />
+
+                {resetStep === "verify" && (
+                  <>
+                    <Input
+                      label="6-Digit OTP"
+                      type="text"
+                      placeholder="123456"
+                      value={resetOtp}
+                      onChange={(e) => setResetOtp(e.target.value)}
+                    />
+                    <Input
+                      label="New Password"
+                      type="password"
+                      placeholder="Min 6 characters"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                    />
+                  </>
+                )}
+              </div>
+
+              <div className="mt-6 flex items-center justify-end gap-2.5">
+                {resetStep === "verify" && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setResetStep("request")}
+                    className="rounded-xl"
+                  >
+                    Resend OTP
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  loading={resetLoading}
+                  onClick={resetStep === "request" ? handleRequestResetOtp : handleConfirmResetPassword}
+                  className="rounded-xl px-5"
+                >
+                  {resetStep === "request" ? "Send OTP" : "Update Password"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
   );
 }

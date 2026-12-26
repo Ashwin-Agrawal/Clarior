@@ -1604,3 +1604,24 @@ html.dark .tab-active-glow {
   animation: auroraShine 3s ease-in-out infinite;
   pointer-events: none;
 }
+
+/* ─── Accessibility & Mobile GPU Optimization ────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .grain-overlay {
+    display: none;
+  }
+  .animate-float-slow,
+  .animate-float-slow-1,
+  .animate-float-slow-2 {
+    animation: none !important;
+  }
+}

@@ -218,9 +218,31 @@ function Profile() {
     }
   };
 
-  const seoTitle = mentor ? `${mentor.name} — ${mentor.college || "Senior"} Mentor` : "Mentor Profile";
+  const isAlumni = Boolean(mentor?.isAlumni || mentor?.role === "alumni");
+
+  const formatIndustryExp = (joiningDate) => {
+    if (!joiningDate) return "Industry Mentor";
+    const join = new Date(joiningDate);
+    const now = new Date();
+    if (isNaN(join.getTime())) return "Industry Mentor";
+    const diffMonths = (now.getFullYear() - join.getFullYear()) * 12 + (now.getMonth() - join.getMonth());
+    if (diffMonths <= 0) return "Recent Join";
+    const years = Math.floor(diffMonths / 12);
+    const remMonths = diffMonths % 12;
+    if (years === 0) return `${remMonths} mo${remMonths > 1 ? "s" : ""} exp`;
+    if (remMonths === 0) return `${years}+ yrs exp`;
+    return `${years}.${Math.min(remMonths, 9)} yrs exp`;
+  };
+
+  const seoTitle = mentor
+    ? isAlumni
+      ? `${mentor.name} — ${mentor.currentJobTitle || "Alumni"} @ ${mentor.currentCompany || "Industry"}`
+      : `${mentor.name} — ${mentor.college || "Senior"} Mentor`
+    : "Mentor Profile";
   const seoDesc = mentor
-    ? `Book a 1:1 call with ${mentor.name}, studying ${mentor.branch || mentor.domain || "college"} at ${mentor.college || "top college"}.`
+    ? isAlumni
+      ? `Book a 1:1 career mentorship call with ${mentor.name}, ${mentor.currentJobTitle || "Working Professional"} at ${mentor.currentCompany || "Top Company"}.`
+      : `Book a 1:1 call with ${mentor.name}, studying ${mentor.branch || mentor.domain || "college"} at ${mentor.college || "top college"}.`
     : "View mentor profile and book 1:1 mentorship sessions.";
   useSEO(seoTitle, seoDesc);
 
@@ -230,10 +252,10 @@ function Profile() {
       "@context": "https://schema.org",
       "@type": "Person",
       "name": mentor.name,
-      "jobTitle": `${mentor.branch || "Student"} Senior Mentor`,
+      "jobTitle": isAlumni ? (mentor.currentJobTitle || "Working Alumni Mentor") : `${mentor.branch || "Student"} Senior Mentor`,
       "worksFor": {
-        "@type": "EducationalOrganization",
-        "name": mentor.college || "College"
+        "@type": isAlumni ? "Organization" : "EducationalOrganization",
+        "name": isAlumni ? (mentor.currentCompany || "Industry") : (mentor.college || "College")
       },
       "description": mentor.bio
     };
@@ -337,47 +359,67 @@ function Profile() {
                                 <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20" className="h-3.5 w-3.5">
                                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                                 </svg>
-                                Verified
+                                {isAlumni ? "Verified Alumni" : "Verified"}
+                              </span>
+                            )}
+                            {isAlumni && mentor.sessionPrice && (
+                              <span className="inline-flex items-center rounded-full bg-primary/10 border border-primary/25 text-primary px-3.5 py-1 text-xs font-black tracking-wide">
+                                ₹{mentor.sessionPrice} / 20 min
                               </span>
                             )}
                           </h1>
                           <p className="text-sm md:text-base font-bold text-primary flex flex-wrap items-center gap-2">
-                            <span>{mentor.domain || "General Domain"}</span>
+                            <span>{isAlumni ? `${mentor.currentJobTitle || "Working Professional"} @ ${mentor.currentCompany || "Industry"}` : (mentor.domain || "General Domain")}</span>
                             <span className="w-1.5 h-1.5 rounded-full bg-border" />
-                            <span className="text-muted">{mentor.branch || "Specialization"}</span>
+                            <span className="text-muted">
+                              {isAlumni
+                                ? (mentor.isCollegeDropout ? "College Dropout Track" : (mentor.branch || mentor.degree || "Career Mentorship"))
+                                : (mentor.branch || "Specialization")}
+                            </span>
                           </p>
                         </div>
                       </div>
 
                       {/* Bento Details Hub */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-6 border-t border-border/30">
-                        {/* College Widget */}
+                        {/* College / Education Widget */}
                         <div className="flex items-center gap-4 p-4 rounded-2xl bg-surface2/60 border border-border/35 hover:border-primary/30 hover:bg-surface backdrop-blur-md hover:shadow-soft hover:scale-[1.02] transition-all duration-300 shadow-sm">
                           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                             <LocationIcon className="h-6 w-6" />
                           </div>
                           <div className="min-w-0">
-                            <span className="text-[10px] font-black uppercase text-muted tracking-wider block">College</span>
-                            <span className="text-sm font-black text-fg truncate block">
-                              {mentor.college || "Top College"}
+                            <span className="text-[10px] font-black uppercase text-muted tracking-wider block">
+                              {isAlumni ? "Background" : "College"}
                             </span>
-                            {mentor.affiliatedCollege && (
+                            <span className="text-sm font-black text-fg truncate block">
+                              {isAlumni && mentor.isCollegeDropout ? "College Dropout" : (mentor.college || "Top College")}
+                            </span>
+                            {!isAlumni && mentor.affiliatedCollege && (
                               <span className="text-[10px] font-bold text-muted truncate block">
                                 {mentor.affiliatedCollege}
+                              </span>
+                            )}
+                            {isAlumni && !mentor.isCollegeDropout && mentor.degree && (
+                              <span className="text-[10px] font-bold text-muted truncate block">
+                                {mentor.degree}
                               </span>
                             )}
                           </div>
                         </div>
 
-                        {/* Academic Year Widget */}
+                        {/* Academic Year / Industry Experience Widget */}
                         <div className="flex items-center gap-4 p-4 rounded-2xl bg-surface2/60 border border-border/35 hover:border-accent/30 hover:bg-surface backdrop-blur-md hover:shadow-soft hover:scale-[1.02] transition-all duration-300 shadow-sm">
                           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
                             <CalendarIcon className="h-6 w-6" />
                           </div>
-                          <div>
-                            <span className="text-[10px] font-black uppercase text-muted tracking-wider block">Year of Study</span>
-                            <span className="text-sm font-black text-fg block">
-                              {mentor.year ? `${mentor.year}th Year Student` : "Senior"}
+                          <div className="min-w-0">
+                            <span className="text-[10px] font-black uppercase text-muted tracking-wider block">
+                              {isAlumni ? "Company & Exp" : "Year of Study"}
+                            </span>
+                            <span className="text-sm font-black text-fg truncate block">
+                              {isAlumni
+                                ? `${mentor.currentCompany || "Industry"} · ${formatIndustryExp(mentor.joiningDate)}`
+                                : (mentor.year ? `${mentor.year}th Year Student` : "Senior")}
                             </span>
                           </div>
                         </div>
@@ -442,20 +484,26 @@ function Profile() {
                           
                           <div className="pt-6 border-t border-border/40 grid grid-cols-2 sm:grid-cols-4 gap-6">
                             <div>
-                              <div className="text-[10px] font-black text-muted uppercase tracking-widest">Domain</div>
-                              <div className="mt-1.5 text-sm font-black text-primary uppercase tracking-wide">{mentor.domain || "General"}</div>
+                              <div className="text-[10px] font-black text-muted uppercase tracking-widest">{isAlumni ? "Current Role" : "Domain"}</div>
+                              <div className="mt-1.5 text-sm font-black text-primary uppercase tracking-wide">
+                                {isAlumni ? (mentor.currentJobTitle || "Alumni Mentor") : (mentor.domain || "General")}
+                              </div>
                             </div>
                             <div>
-                              <div className="text-[10px] font-black text-muted uppercase tracking-widest">Year of Study</div>
-                              <div className="mt-1.5 text-sm font-black text-fg">{mentor.year ? `${mentor.year}th Year` : "N/A"}</div>
+                              <div className="text-[10px] font-black text-muted uppercase tracking-widest">{isAlumni ? "Experience" : "Year of Study"}</div>
+                              <div className="mt-1.5 text-sm font-black text-fg">
+                                {isAlumni ? formatIndustryExp(mentor.joiningDate) : (mentor.year ? `${mentor.year}th Year` : "N/A")}
+                              </div>
                             </div>
                             <div>
                               <div className="text-[10px] font-black text-muted uppercase tracking-widest">Sessions Guided</div>
                               <div className="mt-1.5 text-sm font-black text-fg">{mentor.sessionsCompleted || 0} calls</div>
                             </div>
                             <div>
-                              <div className="text-[10px] font-black text-muted uppercase tracking-widest">College</div>
-                              <div className="mt-1.5 text-sm font-black text-fg truncate">{mentor.college || "N/A"}</div>
+                              <div className="text-[10px] font-black text-muted uppercase tracking-widest">{isAlumni ? "Company" : "College"}</div>
+                              <div className="mt-1.5 text-sm font-black text-fg truncate">
+                                {isAlumni ? (mentor.currentCompany || "N/A") : (mentor.college || "N/A")}
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -870,13 +918,22 @@ function Profile() {
                 className="w-full p-3.5 rounded-2xl border border-border bg-surface2/60 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary text-xs font-bold text-fg placeholder:text-muted/60"
               />
               <div className="flex flex-wrap gap-1.5 pt-1">
-                {[
-                  "Placement Stats",
-                  "Branch Change Rules",
-                  "Internships",
-                  "Campus & Hostel Life",
-                  "Exam Preparation"
-                ].map((prompt) => (
+                {(isAlumni
+                  ? [
+                      "Resume Review",
+                      "Off-Campus Referrals",
+                      "Mock Interview",
+                      "Career Roadmap",
+                      "Company Culture"
+                    ]
+                  : [
+                      "Placement Stats",
+                      "Branch Change Rules",
+                      "Internships",
+                      "Campus & Hostel Life",
+                      "Exam Preparation"
+                    ]
+                ).map((prompt) => (
                   <button
                     key={prompt}
                     type="button"

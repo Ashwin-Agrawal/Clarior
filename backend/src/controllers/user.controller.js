@@ -323,8 +323,8 @@ exports.getSeniorById = async (req, res) => {
       .select("name college affiliatedCollege branch domain bio rating numReviews isVerified year linkedin sessionsCompleted role")
       .lean();
 
-    if (!senior) {
-      // Check if user is linked to an approved Alumni profile
+    if (!senior || senior.role === "alumni") {
+      // Hydrate or load approved Alumni profile (never expose private fields)
       const Alumni = require("../models/Alumni");
       const alumni = await Alumni.findOne({ user: id, status: "approved" })
         .populate("user", "name avatar rating numReviews isVerified sessionsCompleted role")
@@ -333,19 +333,23 @@ exports.getSeniorById = async (req, res) => {
 
       if (alumni && alumni.user) {
         senior = {
+          ...(senior || {}),
           _id: alumni.user._id,
           name: alumni.user.name,
           college: alumni.college,
+          degree: alumni.degree,
+          specialization: alumni.specialization,
           branch: alumni.specialization || alumni.degree || "Industry Mentor",
           domain: `${alumni.currentJobTitle} @ ${alumni.currentCompany}`,
           bio: alumni.bio,
           rating: alumni.user.rating || alumni.rating || 5,
           numReviews: alumni.user.numReviews || alumni.numReviews || 0,
           isVerified: true,
-          sessionsCompleted: alumni.sessionsCompleted || 0,
+          sessionsCompleted: alumni.sessionsCompleted || senior?.sessionsCompleted || 0,
           isAlumni: true,
           currentCompany: alumni.currentCompany,
           currentJobTitle: alumni.currentJobTitle,
+          joiningDate: alumni.joiningDate,
           sessionPrice: alumni.sessionPrice,
           isCollegeDropout: alumni.isCollegeDropout,
           role: "alumni",

@@ -51,6 +51,10 @@ function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const [verifyStep, setVerifyStep] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpMessage, setOtpMessage] = useState("");
   const [googleClientId, setGoogleClientId] = useState("");
   const currentYear = new Date().getFullYear();
 
@@ -62,12 +66,42 @@ function Register() {
       setLoading(true);
       await api.post("/auth/register", { ...form, role: "student" });
       setSuccess(true);
-      setTimeout(() => navigate("/login"), 1800);
+      setVerifyStep(true);
+      api.post("/auth/send-verification-otp", { email: form.email }).catch(() => {});
     } catch (err) {
       const msg = err?.response?.data?.message;
       const ve = err?.response?.data?.errors;
       setError(ve?.length > 0 ? `${msg}: ${ve[0].msg}` : msg || "Registration failed.");
     } finally { setLoading(false); }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (!otp.trim()) {
+      setError("Please enter the 6-digit OTP sent to your email.");
+      return;
+    }
+    try {
+      setError("");
+      setOtpLoading(true);
+      await api.post("/auth/verify-email-otp", { email: form.email, otp: otp.trim() });
+      setOtpMessage("Email verified! Redirecting to login...");
+      setTimeout(() => navigate("/login"), 1200);
+    } catch (err) {
+      setError(err?.response?.data?.message || "Invalid or expired OTP.");
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    try {
+      setError("");
+      setOtpMessage("");
+      await api.post("/auth/send-verification-otp", { email: form.email });
+      setOtpMessage("A new 6-digit OTP has been sent to your email.");
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not resend OTP.");
+    }
   };
 
   const handleGoogleLogin = async (response) => {
@@ -237,7 +271,7 @@ function Register() {
               <svg width="18" height="18" fill="currentColor" viewBox="0 0 20 20" className="flex-shrink-0">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
               </svg>
-              Account created! Redirecting to login...
+              {otpMessage || "Account created! Check your email for a 6-digit verification OTP."}
             </div>
           )}
           {error && (
@@ -248,34 +282,61 @@ function Register() {
               {error}
             </div>
           )}
-          <div className="space-y-4">
-            <Input label="Full name" id="reg-name" placeholder="Your name" value={form.name} onChange={update("name")} onKeyDown={handleKeyDown} autoComplete="name"
-              iconLeft={<svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>} />
-            <Input label="Email" id="reg-email" type="email" placeholder="you@example.com" value={form.email} onChange={update("email")} onKeyDown={handleKeyDown} autoComplete="email"
-              iconLeft={<svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>} />
-            <div>
-              <Input label="Password" id="reg-password" type="password" placeholder="At least 8 characters" value={form.password} onChange={update("password")} onKeyDown={handleKeyDown} autoComplete="new-password"
-                iconLeft={<svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>} />
-              <PasswordStrength password={form.password} />
+
+          {verifyStep ? (
+            <div className="space-y-4">
+              <Input
+                label="Verification OTP"
+                id="reg-otp"
+                type="text"
+                placeholder="Enter 6-digit OTP"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+              />
+              <Button onClick={handleVerifyOtp} loading={otpLoading} className="w-full" size="lg">
+                Verify Email
+              </Button>
+              <div className="flex items-center justify-between text-xs pt-1">
+                <button type="button" onClick={handleResendOtp} className="font-semibold text-primary hover:underline cursor-pointer">
+                  Resend OTP
+                </button>
+                <button type="button" onClick={() => navigate("/login")} className="font-semibold text-muted hover:text-fg cursor-pointer">
+                  Skip for now, go to Login
+                </button>
+              </div>
             </div>
-          </div>
-          <Button id="reg-submit" onClick={handleRegister} loading={loading} className="mt-6 w-full" size="lg" iconRight={!loading && <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></svg>}>
-            Create account
-          </Button>
+          ) : (
+            <>
+              <div className="space-y-4">
+                <Input label="Full name" id="reg-name" placeholder="Your name" value={form.name} onChange={update("name")} onKeyDown={handleKeyDown} autoComplete="name"
+                  iconLeft={<svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>} />
+                <Input label="Email" id="reg-email" type="email" placeholder="you@example.com" value={form.email} onChange={update("email")} onKeyDown={handleKeyDown} autoComplete="email"
+                  iconLeft={<svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>} />
+                <div>
+                  <Input label="Password" id="reg-password" type="password" placeholder="At least 8 characters" value={form.password} onChange={update("password")} onKeyDown={handleKeyDown} autoComplete="new-password"
+                    iconLeft={<svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>} />
+                  <PasswordStrength password={form.password} />
+                </div>
+              </div>
+              <Button id="reg-submit" onClick={handleRegister} loading={loading} className="mt-6 w-full" size="lg" iconRight={!loading && <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></svg>}>
+                Create account
+              </Button>
 
-          <div className="relative flex py-4 items-center">
-            <div className="flex-grow border-t border-border"></div>
-            <span className="flex-shrink mx-4 text-xs text-muted uppercase font-bold tracking-wider">or</span>
-            <div className="flex-grow border-t border-border"></div>
-          </div>
+              <div className="relative flex py-4 items-center">
+                <div className="flex-grow border-t border-border"></div>
+                <span className="flex-shrink mx-4 text-xs text-muted uppercase font-bold tracking-wider">or</span>
+                <div className="flex-grow border-t border-border"></div>
+              </div>
 
-          <div className="w-full flex justify-center py-1">
-            <div id="google-signup-button" className="w-full flex justify-center transition-all hover:opacity-95" />
-          </div>
-          <p className="mt-5 text-center text-sm text-muted">
-            Already have an account?{" "}
-            <Link to="/login" className="text-primary font-semibold hover:underline">Login</Link>
-          </p>
+              <div className="w-full flex justify-center py-1">
+                <div id="google-signup-button" className="w-full flex justify-center transition-all hover:opacity-95" />
+              </div>
+              <p className="mt-5 text-center text-sm text-muted">
+                Already have an account?{" "}
+                <Link to="/login" className="text-primary font-semibold hover:underline">Login</Link>
+              </p>
+            </>
+          )}
           <div className="mt-6 pt-6 border-t border-border text-center">
             <Link to="/" className="text-xs text-muted hover:text-fg transition">Back to home</Link>
           </div>
