@@ -212,7 +212,12 @@ function HeroMockupRoom() {
 }
 
 function HowItWorks() {
-  useSEO({ title: 'How It Works | Clarior', description: 'Learn how Clarior connects students with verified college seniors and working alumni mentors for 1:1 guidance sessions.' });
+  useSEO({
+    title: "How Clarior Works | 1:1 College & Career Mentorship Platform",
+    description: "Learn how Clarior connects students with verified college seniors and working alumni for unbiased college reviews, placement reality checks, after-12th selection help, and 1:1 career mentorship.",
+    keywords: "Clarior how it works, peer to peer college guidance, verified college seniors, verified college alumni, college counselling online, career mentorship platform",
+    canonical: "https://clarior.in/how-it-works",
+  });
 
   const [activeTrack, setActiveTrack] = useState("all");
   const [faqSearch, setFaqSearch] = useState("");

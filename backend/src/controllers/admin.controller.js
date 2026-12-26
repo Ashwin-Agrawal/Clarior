@@ -77,15 +77,22 @@ exports.verifySenior = async (req, res) => {
     user.applicationStatus = "approved";
     await user.save();
 
-    // Trigger in-app notification in background
+    // Trigger in-app notification and email in background
     (async () => {
       try {
         const Notification = require("../models/Notification");
+        const EmailService = require("../services/email.service");
         await Notification.create({
           recipient: user._id,
           title: "Application Approved",
           message: `Congratulations! Your senior application has been approved. You can now define your availability slots and guide students.`,
           type: "system"
+        });
+        await EmailService.sendMentorApplicationStatusEmail({
+          email: user.email,
+          name: user.name,
+          mentorType: "senior",
+          status: "approved",
         });
       } catch (err) {
         console.error("Error sending approval notification:", err.message);
@@ -461,15 +468,22 @@ exports.verifyAlumni = async (req, res) => {
     user.alumniProfile = alumni._id;
     await user.save();
 
-    // Trigger notification
+    // Trigger notification and email
     (async () => {
       try {
         const Notification = require("../models/Notification");
+        const EmailService = require("../services/email.service");
         await Notification.create({
           recipient: user._id,
           title: "Alumni Application Approved",
           message: "Congratulations! Your Alumni Mentor profile has been approved. You can now set your available slots and start receiving bookings.",
           type: "system",
+        });
+        await EmailService.sendMentorApplicationStatusEmail({
+          email: user.email,
+          name: user.name,
+          mentorType: "alumni",
+          status: "approved",
         });
       } catch (err) {
         console.error("Error sending alumni approval notification:", err.message);
@@ -512,15 +526,23 @@ exports.rejectAlumni = async (req, res) => {
     user.applicationStatus = "rejected";
     await user.save();
 
-    // Trigger notification
+    // Trigger notification and email
     (async () => {
       try {
         const Notification = require("../models/Notification");
+        const EmailService = require("../services/email.service");
         await Notification.create({
           recipient: user._id,
           title: "Alumni Application Update",
           message: `Your alumni application was not approved. Reason: ${alumni.rejectionReason}`,
           type: "system",
+        });
+        await EmailService.sendMentorApplicationStatusEmail({
+          email: user.email,
+          name: user.name,
+          mentorType: "alumni",
+          status: "rejected",
+          reason: alumni.rejectionReason,
         });
       } catch (err) {
         console.error("Error sending alumni reject notification:", err.message);

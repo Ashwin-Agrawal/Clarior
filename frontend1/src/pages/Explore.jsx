@@ -27,14 +27,18 @@ function Explore() {
   const navigate = useNavigate();
   const activeTab = searchParams.get("tab") === "alumni" ? "alumni" : "colleges";
 
-  useSEO(
-    activeTab === "alumni"
-      ? "Explore Working Alumni Mentors | 1:1 Career Guidance"
-      : "Explore Top Colleges & Compare Branches | Senior Mentorship",
-    activeTab === "alumni"
-      ? "Book 1:1 sessions with verified industry professionals and corporate alumni mentors from top tech, product, and consulting companies."
-      : "Explore top engineering, management, and private colleges in India. Connect with verified seniors for 1:1 admission, branch selection, and placement guidance."
-  );
+  useSEO({
+    title: activeTab === "alumni"
+      ? "Talk to Working Alumni & Industry Mentors | 1:1 Career Guidance"
+      : "Explore Colleges in India & Compare Branches | Talk to College Seniors",
+    description: activeTab === "alumni"
+      ? "Book 1:1 career mentorship calls with verified working alumni and industry professionals. Get resume feedback, off-campus job guidance, and career clarity."
+      : "Explore engineering, BTech, MBA, medical, and private colleges across Delhi NCR, Bangalore, Pune, Mumbai, Hyderabad, and Jaipur. Talk to verified seniors for honest college reviews and placement reality.",
+    keywords: activeTab === "alumni"
+      ? "talk to college alumni, talk to working professionals, 1 on 1 career mentorship, career guidance platform, job guidance from industry experts, Clarior alumni mentors"
+      : "explore colleges india, college comparison by students, talk to college seniors, honest college reviews, BTech college reviews, private college ROI, college guidance after 12th, college guidance in Delhi NCR, Bangalore, Pune, Mumbai",
+    canonical: activeTab === "alumni" ? "https://clarior.in/explore?tab=alumni" : "https://clarior.in/explore",
+  });
 
   // College States
   const [colleges, setColleges] = useState([]);

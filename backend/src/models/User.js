@@ -141,6 +141,32 @@ const userSchema = new mongoose.Schema(
     paymentId: String,
   },
 ],
+
+    // EMAIL VERIFICATION & PASSWORD RESET OTP
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    emailOtpHash: {
+      type: String,
+      select: false,
+      default: null,
+    },
+    emailOtpExpires: {
+      type: Date,
+      select: false,
+      default: null,
+    },
+    resetOtpHash: {
+      type: String,
+      select: false,
+      default: null,
+    },
+    resetOtpExpires: {
+      type: Date,
+      select: false,
+      default: null,
+    },
   },
   { timestamps: true }
 );

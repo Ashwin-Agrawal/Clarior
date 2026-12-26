@@ -287,7 +287,7 @@ exports.sendReminderEmail = async (booking, student, senior) => {
     const studentMail = {
       from: `"Clarior Reminders" <${fromEmail}>`,
       to: student.email,
-      subject: `⏰ Session Reminder: Starting in 5 minutes with ${senior.name} - Clarior`,
+      subject: `Session Reminder: Starting in 10 minutes with ${senior.name} - Clarior`,
       html: `
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
           <div style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 24px; text-align: center;">
@@ -295,19 +295,19 @@ exports.sendReminderEmail = async (booking, student, senior) => {
           </div>
           <div style="padding: 24px;">
             <p>Hi <b>${student.name}</b>,</p>
-            <p>This is a quick reminder that your guidance session with <b>${senior.name}</b> starts in <b>5 minutes (${timeStr})</b>.</p>
-            <p>Please log in and join the Jitsi call room from your dashboard.</p>
+            <p>This is a quick reminder that your guidance session with <b>${senior.name}</b> starts in <b>10 minutes (${timeStr} IST)</b>.</p>
+            <p>Please log in and join the call room from your dashboard.</p>
             <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}/dashboard" style="display: inline-block; background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 15px;">Go to Dashboard</a>
           </div>
         </div>
       `
     };
 
-    // Send to Senior
+    // Send to Senior / Mentor
     const seniorMail = {
       from: `"Clarior Reminders" <${fromEmail}>`,
       to: senior.email,
-      subject: `⏰ Session Reminder: Starting in 5 minutes with ${student.name} - Clarior`,
+      subject: `Session Reminder: Starting in 10 minutes with ${student.name} - Clarior`,
       html: `
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
           <div style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 24px; text-align: center;">
@@ -315,7 +315,7 @@ exports.sendReminderEmail = async (booking, student, senior) => {
           </div>
           <div style="padding: 24px;">
             <p>Hi <b>${senior.name}</b>,</p>
-            <p>This is a quick reminder that your guidance session with student <b>${student.name}</b> starts in <b>5 minutes (${timeStr})</b>.</p>
+            <p>This is a quick reminder that your guidance session with student <b>${student.name}</b> starts in <b>10 minutes (${timeStr} IST)</b>.</p>
             <p>Please log in and join the call to share your valuable perspective.</p>
             <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}/dashboard" style="display: inline-block; background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 15px;">Go to Dashboard</a>
           </div>
@@ -327,7 +327,181 @@ exports.sendReminderEmail = async (booking, student, senior) => {
     await transporter.sendMail(seniorMail);
     return true;
   } catch (error) {
-    console.error("❌ [EMAIL] Reminder email failed:", error.message);
+    console.error("[EMAIL] Reminder email failed:", error.message);
+    return false;
+  }
+};
+
+const escapeHtml = (value = "") =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+exports.sendMentorApplicationStatusEmail = async ({ email, name, mentorType = "senior", status, reason }) => {
+  try {
+    const transporter = getTransporter();
+    if (!transporter || !email) return false;
+
+    const fromEmail = process.env.SUPPORT_EMAIL_USER || "support.clarior@gmail.com";
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const roleTitle = mentorType === "alumni" ? "Alumni Mentor" : "College Senior";
+    const isApproved = status === "approved";
+    const safeName = escapeHtml(name || "Mentor");
+    const safeReason = escapeHtml(reason || "Your application could not be verified at this time.");
+
+    const mailOptions = {
+      from: `"Clarior Verification" <${fromEmail}>`,
+      to: email,
+      subject: isApproved
+        ? `Application Approved: Welcome as a Clarior ${roleTitle}`
+        : `Application Update: Your Clarior ${roleTitle} Request`,
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+          <div style="background: ${isApproved ? "linear-gradient(135deg, #10b981, #059669)" : "linear-gradient(135deg, #ef4444, #dc2626)"}; color: white; padding: 24px; text-align: center;">
+            <h2 style="margin: 0; font-size: 22px;">${isApproved ? `${roleTitle} Approved` : `${roleTitle} Application Update`}</h2>
+          </div>
+          <div style="padding: 24px;">
+            <p>Hi <b>${safeName}</b>,</p>
+            ${
+              isApproved
+                ? `<p>Congratulations! Your <b>${roleTitle}</b> application on Clarior has been reviewed and approved.</p>
+                   <p>You can now log in to your Mentor Portal to set your availability slots and start guiding students.</p>
+                   <a href="${frontendUrl}/dashboard" style="display: inline-block; background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 12px;">Open Mentor Portal</a>`
+                : `<p>Thank you for applying as a <b>${roleTitle}</b> on Clarior. Unfortunately, your application was not approved.</p>
+                   <div style="background: #fef2f2; border-left: 4px solid #ef4444; padding: 12px 16px; border-radius: 4px; margin: 16px 0;">
+                     <b>Reason:</b> ${safeReason}
+                   </div>
+                   <p>You can review your details and re-apply anytime from your account.</p>`
+            }
+          </div>
+        </div>
+      `,
+    };
+
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error("[EMAIL] Mentor status email failed:", error.message);
+    return false;
+  }
+};
+
+exports.sendWithdrawStatusEmail = async ({ email, name, amount, upiId, status }) => {
+  try {
+    const transporter = getTransporter();
+    if (!transporter || !email) return false;
+
+    const fromEmail = process.env.SUPPORT_EMAIL_USER || "support.clarior@gmail.com";
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const isApproved = status === "approved";
+    const safeName = escapeHtml(name || "Mentor");
+    const safeUpi = escapeHtml(upiId || "your registered UPI ID");
+
+    const mailOptions = {
+      from: `"Clarior Payouts" <${fromEmail}>`,
+      to: email,
+      subject: isApproved
+        ? `Payout Processed: Rs. ${amount} sent to ${upiId || "your UPI"} - Clarior`
+        : `Withdrawal Request Rejected: Rs. ${amount} refunded - Clarior`,
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+          <div style="background: ${isApproved ? "linear-gradient(135deg, #10b981, #059669)" : "linear-gradient(135deg, #f59e0b, #d97706)"}; color: white; padding: 24px; text-align: center;">
+            <h2 style="margin: 0; font-size: 22px;">${isApproved ? "UPI Payout Approved" : "Withdrawal Request Rejected"}</h2>
+          </div>
+          <div style="padding: 24px;">
+            <p>Hi <b>${safeName}</b>,</p>
+            ${
+              isApproved
+                ? `<p>Your withdrawal request of <b>Rs. ${amount}</b> has been approved and processed to UPI ID: <b>${safeUpi}</b>.</p>`
+                : `<p>Your withdrawal request of <b>Rs. ${amount}</b> was rejected. The reserved amount has been refunded back to your Clarior available balance.</p>`
+            }
+            <a href="${frontendUrl}/dashboard?tab=requests" style="display: inline-block; background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 12px;">View Payouts</a>
+          </div>
+        </div>
+      `,
+    };
+
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error("[EMAIL] Withdraw status email failed:", error.message);
+    return false;
+  }
+};
+
+exports.sendWelcomeEmail = async ({ email, name }) => {
+  try {
+    const transporter = getTransporter();
+    if (!transporter || !email) return false;
+
+    const fromEmail = process.env.SUPPORT_EMAIL_USER || "support.clarior@gmail.com";
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const safeName = escapeHtml(name || "there");
+
+    const mailOptions = {
+      from: `"Clarior" <${fromEmail}>`,
+      to: email,
+      subject: "Welcome to Clarior - Direct 1:1 College & Career Mentorship",
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+          <div style="background: linear-gradient(135deg, #2563eb, #4f46e5); color: white; padding: 24px; text-align: center;">
+            <h2 style="margin: 0; font-size: 22px;">Welcome to Clarior</h2>
+          </div>
+          <div style="padding: 24px;">
+            <p>Hi <b>${safeName}</b>,</p>
+            <p>Your Clarior account is ready. You can now explore verified college seniors and working alumni mentors for 1:1 guidance calls.</p>
+            <a href="${frontendUrl}/explore" style="display: inline-block; background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 12px;">Explore Mentors</a>
+          </div>
+        </div>
+      `,
+    };
+
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error("[EMAIL] Welcome email failed:", error.message);
+    return false;
+  }
+};
+
+exports.sendOtpEmail = async ({ email, name, otp, purpose = "verification" }) => {
+  try {
+    const transporter = getTransporter();
+    if (!transporter || !email) return false;
+
+    const fromEmail = process.env.SUPPORT_EMAIL_USER || "support.clarior@gmail.com";
+    const safeName = escapeHtml(name || "there");
+    const safeOtp = escapeHtml(otp);
+    const isReset = purpose === "password-reset";
+
+    const mailOptions = {
+      from: `"Clarior Security" <${fromEmail}>`,
+      to: email,
+      subject: isReset ? "Your Clarior Password Reset OTP" : "Verify Your Email - Clarior OTP",
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+          <div style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; padding: 24px; text-align: center;">
+            <h2 style="margin: 0; font-size: 22px;">${isReset ? "Password Reset Code" : "Email Verification Code"}</h2>
+          </div>
+          <div style="padding: 24px;">
+            <p>Hi <b>${safeName}</b>,</p>
+            <p>${isReset ? "Use the OTP below to reset your Clarior password:" : "Use the OTP below to verify your email address on Clarior:"}</p>
+            <div style="margin: 20px 0; padding: 16px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; text-align: center; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: #0f172a;">
+              ${safeOtp}
+            </div>
+            <p style="font-size: 13px; color: #64748b;">This code expires in 10 minutes. If you did not request this, you can safely ignore this email.</p>
+          </div>
+        </div>
+      `,
+    };
+
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error("[EMAIL] OTP email failed:", error.message);
     return false;
   }
 };

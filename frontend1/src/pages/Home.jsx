@@ -339,7 +339,7 @@ function Home() {
   });
 
   const stats = useMemo(() => [
-    { label: "Active Seniors", numericValue: globalStats.seniorsCount, suffix: "+", icon: "users" },
+    { label: "Active Seniors", numericValue: 31, suffix: "+", icon: "users" },
     { label: "Colleges", numericValue: globalStats.collegesCount, suffix: globalStats.collegesCount > 6 ? "+" : "", icon: "campus" },
     { label: "Success Stories", numericValue: globalStats.sessionsCount, suffix: "", displayAs: globalStats.sessionsCount >= 1000 ? `${(globalStats.sessionsCount / 1000).toFixed(1)}k` : undefined, icon: "spark" },
   ], [globalStats]);
@@ -556,7 +556,12 @@ function Home() {
     };
   }, [collegesLoading, repeatedList]);
 
-  useSEO("Talk to Verified College Seniors | 1:1 College & Branch Guidance", "Talk to verified college seniors for 1:1 admission, branch, and career guidance. Explore top colleges, get honest student reviews, and clear your doubts.");
+  useSEO({
+    title: "Talk to Verified College Seniors & Alumni | 1:1 College & Career Guidance",
+    description: "Clarior India — Talk 1-on-1 with verified college seniors and working alumni. Get honest college reviews, placement reality checks, after-12th & JEE/NEET college selection help, BTech/MBA/MBBS guidance, and career mentorship.",
+    keywords: "Clarior, Clarior India, talk to college seniors, talk to college alumni, honest college reviews, college placement reality, college fees vs placements, college guidance after 12th, college selection after JEE, engineering college guidance, BTech college comparison, career guidance platform, Delhi NCR, Bangalore, Pune, Mumbai, Jaipur",
+    canonical: "https://clarior.in/",
+  });
 
   useEffect(() => {
     const faqSchema = {
@@ -565,26 +570,42 @@ function Home() {
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "How can I talk to verified college seniors for 1:1 guidance?",
+          "name": "How can I talk to college seniors and alumni for 1:1 guidance?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Browse the explore directory, select a verified senior studying your target branch or college, choose an available time slot, and book a 1:1 private call for personalized advice."
+            "text": "Browse the Clarior explore directory, filter by college, branch, or company, select a verified senior or working alumni mentor, pick a slot, and book a private 1:1 video call."
           }
         },
         {
           "@type": "Question",
-          "name": "Can I get honest advice on college placements, branches, and campus life?",
+          "name": "Where can I get honest college reviews and check placement reality before admission?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes! All mentors on Clarior are verified current students or recent alumni who provide authentic, unbiased insights on placement reality, branch workload, and campus culture."
+            "text": "On Clarior, you speak directly with verified current students and working alumni who share unbiased, first-hand insights on college placement reality, fees vs ROI, hostel life, faculty, and branch workload."
           }
         },
         {
           "@type": "Question",
-          "name": "How much does a 1:1 student mentorship call cost?",
+          "name": "How to choose the right college after 12th, JEE, or NEET?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "1:1 sessions start at just ₹69 for a 20-minute call, making direct senior mentorship affordable for every student."
+            "text": "Compare shortlisted BTech, MBBS, MBA, BBA, and Law colleges by speaking 1-on-1 with seniors studying in those exact branches across Delhi NCR, Bangalore, Pune, Mumbai, Hyderabad, and Jaipur."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I talk to working professionals and alumni for career guidance?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Clarior connects students and freshers with verified working alumni from top companies for resume reviews, off-campus job guidance, and 1:1 career mentorship."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much does a 1:1 student mentorship call cost on Clarior?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "1:1 calls with verified college seniors start at ₹69 for a focused 20-minute session, while working alumni set flexible session rates."
           }
         }
       ]

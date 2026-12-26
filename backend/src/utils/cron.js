@@ -5,14 +5,14 @@ const User = require("../models/User");
 const Notification = require("../models/Notification");
 const EmailService = require("../services/email.service");
 
-// Run every minute to check for sessions starting in 5 minutes
+// Run every minute to check for sessions starting in 10 minutes
 cron.schedule("* * * * *", async () => {
   try {
     const now = new Date();
-    const fireTimeMin = new Date(now.getTime() + 4 * 60 * 1000);
-    const fireTimeMax = new Date(now.getTime() + 6 * 60 * 1000);
+    const fireTimeMin = new Date(now.getTime() + 9 * 60 * 1000);
+    const fireTimeMax = new Date(now.getTime() + 11 * 60 * 1000);
 
-    // Find active confirmed bookings starting in ~5 mins that haven't been reminded
+    // Find active confirmed bookings starting in ~10 mins that haven't been reminded
     const bookings = await Booking.find({
       status: "confirmed",
       isReminderSent: { $ne: true },
@@ -35,14 +35,14 @@ cron.schedule("* * * * *", async () => {
         await Notification.create({
           recipient: student._id,
           title: "Session Starting Soon!",
-          message: `Your guidance call with senior ${senior.name} starts in 5 minutes (${timeStr}). Join now!`,
+          message: `Your guidance call with mentor ${senior.name} starts in 10 minutes (${timeStr}). Join now!`,
           type: "system"
         });
 
         await Notification.create({
           recipient: senior._id,
           title: "Session Starting Soon!",
-          message: `Your guidance call with student ${student.name} starts in 5 minutes (${timeStr}). Join now!`,
+          message: `Your guidance call with student ${student.name} starts in 10 minutes (${timeStr}). Join now!`,
           type: "system"
         });
 
