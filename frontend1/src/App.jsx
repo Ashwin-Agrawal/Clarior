@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import ScrollToHash from "./components/ScrollToHash";
+import SmoothScrollController from "./components/SmoothScrollController";
 import { ToastContainer } from "./components/Toast";
 import MobileBottomNav from "./components/MobileBottomNav";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -43,6 +44,7 @@ function App() {
   return (
     <>
       <ScrollToHash />
+      <SmoothScrollController />
       <ToastContainer />
       <Suspense fallback={<RouteLoader />}>
         <Routes>
