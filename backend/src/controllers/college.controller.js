@@ -24,7 +24,9 @@ exports.getAllColleges = async (req, res) => {
       const regexVal = { $regex: String(q).trim(), $options: "i" };
       query.$or = [
         { name: regexVal },
-        { city: regexVal }
+        { city: regexVal },
+        { abbreviation: regexVal },
+        { tier: regexVal },
       ];
     }
 

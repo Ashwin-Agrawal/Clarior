@@ -20,7 +20,7 @@ function SearchIcon({ className = "h-5 w-5" }) {
   );
 }
 
-const TYPES = ["All", "Government", "Private", "New-Gen"];
+const TYPES = ["All", "Tier-1", "Government", "Private", "New-Gen"];
 
 function Explore() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -118,7 +118,7 @@ function Explore() {
     return colleges.filter((c) => {
       const matchSearch =
         !search.trim() ||
-        [c.name, c.city]
+        [c.name, c.city, c.abbreviation, c.tier]
           .filter(Boolean)
           .join(" ")
           .toLowerCase()
@@ -129,6 +129,7 @@ function Explore() {
         (stateFilter === "Delhi NCR" && (c.common === "DELHI-NCR" || c.common === "DELHI_NCR"));
       const matchType =
         typeFilter === "All" ||
+        (typeFilter === "Tier-1" && c.tier === "Tier-1") ||
         c.type === typeFilter ||
         (typeFilter === "New-Gen" && c.type === "New Gen") ||
         (typeFilter === "New Gen" && c.type === "New-Gen");
@@ -278,7 +279,7 @@ function Explore() {
                   type="text"
                   placeholder={
                     activeTab === "colleges"
-                      ? "Search by college name or city..."
+                      ? "Search by college name, abbreviation (e.g. IITB), or city..."
                       : "Search alumni by company (e.g. Google), job title, or name..."
                   }
                   className="w-full h-16 pl-14 pr-6 rounded-3xl border border-border/80 bg-surface outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all text-base sm:text-lg font-black text-fg shadow-card hover:border-primary/25"
