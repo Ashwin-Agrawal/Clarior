@@ -42,8 +42,8 @@ exports.createOrder = async (req, res) => {
 
     let amount = 0;
 
-    if (plan === "single") amount = 69 * 100;
-    if (plan === "bundle") amount = 189 * 100;
+    if (plan === "single") amount = 99 * 100;
+    if (plan === "bundle") amount = 259 * 100;
 
     const options = {
       amount,

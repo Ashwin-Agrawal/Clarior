@@ -8,12 +8,11 @@ import Button from "../components/ui/Button";
 import CollegeCard from "../components/CollegeCard";
 import SiteContainer from "../components/layout/SiteContainer";
 import useSEO from "../hooks/useSEO";
-import { ValueSlider, SpeedBookingBoard, FAQAccordion } from "../components/home/InteractiveWidgets";
 
 
 const motivationTips = [
   {
-    title: "A ₹69 call can save you lakhs.",
+    title: "A ₹99 call can save you lakhs.",
     text: "One honest conversation can prevent a costly mistake in college choices, branches, or placements.",
     badge: "Smart Choice",
     tagColor: "text-amber-600 bg-amber-500/10 border-amber-500/25 dark:text-amber-400"
@@ -326,7 +325,6 @@ function Home() {
   const [pulseLoading, setPulseLoading] = useState(true);
   const [activeTip, setActiveTip] = useState(0);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
-  const [activeHubTab, setActiveHubTab] = useState("value");
   const [showMoreFeatures, setShowMoreFeatures] = useState(false);
   const [showMoreCompare, setShowMoreCompare] = useState(false);
   const [heroSeniors, setHeroSeniors] = useState([]);
@@ -605,7 +603,7 @@ function Home() {
           "name": "How much does a 1:1 student mentorship call cost on Clarior?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "1:1 calls with verified college seniors start at ₹69 for a focused 20-minute session, while working alumni set flexible session rates."
+            "text": "1:1 calls with verified college seniors start at ₹99 for a focused 20-minute session, while working alumni set flexible session rates."
           }
         }
       ]
@@ -834,7 +832,7 @@ function Home() {
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
                     </span>
-                    <span>Instant 1:1 Calls · ₹69</span>
+                    <span>Instant 1:1 Calls · ₹99</span>
                   </div>
 
                   {/* Floating Micro Badge 2 — Bottom Left */}
@@ -1653,7 +1651,7 @@ function Home() {
                           </span>
                           Why students book
                         </div>
-                        <div className="mt-1.5 text-base font-semibold text-fg tracking-tight" style={{ fontFamily: "'Outfit', sans-serif" }}>Short, honest guidance that feels worth way more than ₹69.</div>
+                        <div className="mt-1.5 text-base font-semibold text-fg tracking-tight" style={{ fontFamily: "'Outfit', sans-serif" }}>Short, honest guidance that feels worth way more than ₹99.</div>
                       </div>
                       
                       {/* Premium Indicator dots */}
@@ -1698,7 +1696,7 @@ function Home() {
                             </span>
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface text-muted border border-border/60 text-[10px] font-black uppercase tracking-wider shadow-sm">
                               <span></span>
-                              ₹69 Fixed Price
+                              ₹99 Fixed Price
                             </span>
                           </div>
                         </div>
@@ -1716,7 +1714,7 @@ function Home() {
                             </div>
                             <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-3 border border-primary/20 hover:scale-[1.02] transition-transform duration-355 shadow-sm">
                               <span className="text-xs font-extrabold text-fg">Clarior Session</span>
-                              <span className="text-[10px] font-black text-success bg-success/10 border border-success/20 rounded-lg px-2.5 py-1 uppercase tracking-wider">₹69 Fixed</span>
+                              <span className="text-[10px] font-black text-success bg-success/10 border border-success/20 rounded-lg px-2.5 py-1 uppercase tracking-wider">₹99 Fixed</span>
                             </div>
                           </div>
 
@@ -1884,7 +1882,7 @@ function Home() {
                   </div>
                 </div>
 
-                {/* Bento Card 2: Transparent ₹69 Credits (Small: Col-span-1) */}
+                {/* Bento Card 2: Transparent ₹99 Credits (Small: Col-span-1) */}
                 <div className="scroll-reveal reveal-up stagger-4 md:col-span-1 rounded-[32px] border border-border/60 bg-gradient-to-br from-surface to-accent/5 p-7 flex flex-col justify-between shadow-soft hover:shadow-lift hover:border-accent/30 transition-all duration-300 relative overflow-hidden group bento-hover-glow">
                   <div className="absolute -right-8 -bottom-8 h-40 w-40 bg-accent/8 blur-3xl rounded-full group-hover:bg-accent/15 transition-all duration-500" />
                   <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-accent/60 via-sky-400/80 to-accent/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -1893,7 +1891,7 @@ function Home() {
                       <LineIcon name="gem" className="w-6 h-6" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-black text-fg">₹69 Call Pass</h3>
+                      <h3 className="text-lg font-black text-fg">₹99 Call Pass</h3>
                       <p className="text-xs font-semibold text-muted mt-1.5 leading-relaxed">
                         Flat pricing for all seniors. No subscription traps, pay as you go.
                       </p>
@@ -2092,7 +2090,7 @@ function Home() {
                     {
                       factor: "Cost & Terms",
                       traditional: "Up to ₹50,000 package trap, non-refundable.",
-                      clarior: "Flat ₹69 credit pass per session. Refund if no-show."
+                      clarior: "Flat ₹99 credit pass per session. Refund if no-show."
                     },
                     {
                       factor: "Incentives",
@@ -2137,7 +2135,7 @@ function Home() {
                     {
                       factor: "Cost & Terms",
                       traditional: "Up to ₹50,000 package trap, non-refundable.",
-                      clarior: "Flat ₹69 credit pass per session. Refund if no-show."
+                      clarior: "Flat ₹99 credit pass per session. Refund if no-show."
                     },
                     {
                       factor: "Incentives",
@@ -2225,9 +2223,9 @@ function Home() {
                 {[
                   { 
                     label: "Single Pass", 
-                    price: "₹69", 
-                    originalPrice: "₹89",
-                    badge: "SAVE ₹20",
+                    price: "₹99", 
+                    originalPrice: "₹129",
+                    badge: "SAVE ₹30",
                     note: "1 credit", 
                     cta: "Start with one call", 
                     variant: "secondary",
@@ -2241,9 +2239,9 @@ function Home() {
                   },
                   { 
                     label: "Growth Pack", 
-                    price: "₹189", 
-                    originalPrice: "₹249",
-                    badge: "SAVE ₹60",
+                    price: "₹259", 
+                    originalPrice: "₹297",
+                    badge: "SAVE ₹38",
                     note: "3 credits", 
                     cta: "Get growth pack", 
                     variant: "primary",
@@ -2251,7 +2249,7 @@ function Home() {
                     isPrimary: true,
                     features: [
                       "3 separate 20-minute sessions", 
-                      "Save ₹60 overall compared to original price", 
+                      "Save ₹38 compared to single passes", 
                       "Compare multiple branches/colleges",
                       "Priority customer & booking support"
                     ] 
@@ -2315,83 +2313,24 @@ function Home() {
           </SiteContainer>
         </section>
 
-        {/* Modern Section Transition */}
-        <SectionDivider subtle />
-
-        {/* ═══════════════════════════════════════════════════════
-            CLARITY HUB — Risk Slider, Real Live Board & FAQ Accordion
-            ═══════════════════════════════════════════════════════ */}
-        <section className="py-16 md:py-20 relative overflow-hidden">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[500px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
-          
-          <SiteContainer>
-            <div className="text-center max-w-xl mx-auto space-y-3 mb-10">
-              <p className="text-xs font-black text-primary uppercase tracking-[0.25em] flex justify-center items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                Clarity Hub
-                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-              </p>
-              <h2 className="text-3xl font-black text-fg tracking-tight sm:text-5xl leading-tight">
-                Start connecting. <span className="gradient-text-animated">Stop overthinking.</span>
-              </h2>
-              <p className="text-sm text-muted max-w-md mx-auto leading-relaxed font-medium">
-                Calculate tuition/career risks, view live active slots directly, and get clear answers.
-              </p>
-            </div>
-
-            {/* Tab Switchers (Clean, Professional, No Emojis) */}
-            <div className="flex justify-center mb-10">
-              <div className="inline-flex rounded-full bg-surface border border-border p-1.5 shadow-sm max-w-full overflow-x-auto scrollbar-hide">
-                {[
-                  { id: "value", label: "Regret Calculator" },
-                  { id: "live", label: "Live Board" },
-                  { id: "faq", label: "Interactive FAQ" }
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveHubTab(tab.id)}
-                    className={`px-6 py-2.5 rounded-full text-xs font-black tracking-wider transition-all duration-300 cursor-pointer uppercase ${
-                      activeHubTab === tab.id
-                        ? "bg-gradient-to-r from-blue-600 to-sky-500 text-white border-transparent tab-active-glow scale-[1.02]"
-                        : "text-muted hover:text-fg"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Active Widget View */}
-            <div className="transition-all duration-500 transform">
-              {activeHubTab === "value" && <ValueSlider />}
-              {activeHubTab === "live" && <SpeedBookingBoard />}
-              {activeHubTab === "faq" && <FAQAccordion />}
-            </div>
-          </SiteContainer>
-        </section>
-
         {/* ═══════════════════════════════════════════════════════
             STICKY QUICK PASS DOCK (Appears on Scroll — Desktop Only)
             ═══════════════════════════════════════════════════════ */}
         <div className={`fixed bottom-6 inset-x-0 z-50 pointer-events-none transition-all duration-500 hidden md:block ${showDock ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12"}`}>
           <div className="max-w-md mx-auto px-4 pointer-events-auto">
-            <div className="rounded-full border border-primary/30 bg-surface/95 p-2 pr-2.5 shadow-[0_20px_50px_rgba(37,99,235,0.22)] backdrop-blur-xl flex items-center justify-between gap-3">
+            <div className="rounded-full border border-border bg-surface/95 p-2 pr-2.5 shadow-card backdrop-blur-xl flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 pl-3">
-                <span className="flex h-3 w-3 relative shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-success" />
-                </span>
+                <span className="h-2.5 w-2.5 rounded-full bg-success shrink-0" />
                 <div>
-                  <div className="text-xs font-black text-fg leading-tight">Verified Seniors Active</div>
-                  <div className="text-[10px] font-bold text-muted">₹69 Fixed 1:1 Pass</div>
+                  <div className="text-xs font-bold text-fg leading-tight">Verified Seniors & Alumni</div>
+                  <div className="text-[11px] font-medium text-muted">Starting at ₹99 / 20 min</div>
                 </div>
               </div>
 
               <Link to="/explore" className="shrink-0">
                 <button
                   type="button"
-                  className="px-5 py-2.5 rounded-full bg-gradient-to-r from-primary to-accent text-white font-black text-xs uppercase tracking-wider shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-full bg-primary text-primary-fg font-bold text-xs tracking-wide shadow-xs hover:opacity-95 active:scale-95 transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   Book Now
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
