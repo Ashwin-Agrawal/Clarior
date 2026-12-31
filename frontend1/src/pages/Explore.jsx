@@ -113,9 +113,9 @@ function Explore() {
     return ["All", ...list.sort()];
   }, [colleges]);
 
-  // College Filtering
+  // College Filtering & Smart Relevance Sorting (Active Seniors first, then Tier-1, then A-Z)
   const filteredColleges = useMemo(() => {
-    return colleges.filter((c) => {
+    const list = colleges.filter((c) => {
       const matchSearch =
         !search.trim() ||
         [c.name, c.city, c.abbreviation, c.tier]
@@ -134,6 +134,16 @@ function Explore() {
         (typeFilter === "New-Gen" && c.type === "New Gen") ||
         (typeFilter === "New Gen" && c.type === "New-Gen");
       return matchSearch && matchState && matchType;
+    });
+
+    return [...list].sort((a, b) => {
+      const aSeniors = a.seniorCount || 0;
+      const bSeniors = b.seniorCount || 0;
+      if (aSeniors !== bSeniors) return bSeniors - aSeniors;
+      const aTier = a.tier === "Tier-1" ? 1 : 0;
+      const bTier = b.tier === "Tier-1" ? 1 : 0;
+      if (aTier !== bTier) return bTier - aTier;
+      return (a.name || "").localeCompare(b.name || "");
     });
   }, [colleges, search, stateFilter, typeFilter]);
 
@@ -202,22 +212,20 @@ function Explore() {
     <>
       <Navbar />
       <main className="bg-bg min-h-screen">
-        {/* Premium Header Hero */}
-        <section className="relative pt-24 pb-12 overflow-hidden">
-          <div className="absolute inset-0 pointer-events-none opacity-50" style={{ background: "var(--hero-gradient)" }} />
-          <div className="absolute top-1/4 left-1/4 h-80 w-80 rounded-full bg-primary/5 blur-3xl animate-float-slow pointer-events-none" />
-          <div className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-accent/5 blur-3xl pointer-events-none" />
+        {/* Compact, Focused Header Hero */}
+        <section className="relative pt-10 pb-8 overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none opacity-45" style={{ background: "var(--hero-gradient)" }} />
 
           <SiteContainer className="relative">
             {/* Top Primary Tab Switcher */}
-            <div className="flex justify-center mb-8 animate-fade-up">
+            <div className="flex justify-center mb-5 animate-fade-up">
               <div className="inline-flex p-1.5 rounded-full bg-surface2/80 border border-border/80 shadow-soft backdrop-blur-md">
                 <button
                   type="button"
                   onClick={() => handleTabChange("colleges")}
-                  className={`px-6 sm:px-8 py-3 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-2 ${
+                  className={`px-5 sm:px-7 py-2.5 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-2 ${
                     activeTab === "colleges"
-                      ? "bg-primary text-primary-fg shadow-sm scale-[1.02]"
+                      ? "bg-primary text-primary-fg shadow-sm"
                       : "text-muted hover:text-fg hover:bg-surface/60"
                   }`}
                 >
@@ -229,9 +237,9 @@ function Explore() {
                 <button
                   type="button"
                   onClick={() => handleTabChange("alumni")}
-                  className={`px-6 sm:px-8 py-3 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-2 ${
+                  className={`px-5 sm:px-7 py-2.5 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-2 ${
                     activeTab === "alumni"
-                      ? "bg-primary text-primary-fg shadow-sm scale-[1.02]"
+                      ? "bg-primary text-primary-fg shadow-sm"
                       : "text-muted hover:text-fg hover:bg-surface/60"
                   }`}
                 >
@@ -247,133 +255,112 @@ function Explore() {
             </div>
 
             {/* Dynamic Headline */}
-            <div className="max-w-4xl mx-auto text-center animate-fade-up">
+            <div className="max-w-3xl mx-auto text-center animate-fade-up">
               {activeTab === "colleges" ? (
                 <>
-                  <h1 className="heading-display text-4xl md:text-7xl font-black text-fg tracking-tight leading-[1.1]">
+                  <h1 className="heading-display text-3xl sm:text-5xl font-black text-fg tracking-tight leading-[1.12]">
                     Explore <span className="gradient-text">Colleges.</span>
                   </h1>
-                  <p className="mt-6 text-lg md:text-xl text-muted leading-relaxed font-semibold max-w-2xl mx-auto">
-                    Discover your dream college and talk to verified seniors. No bias, just experience.
+                  <p className="mt-3 text-sm sm:text-base text-muted leading-relaxed font-semibold max-w-xl mx-auto">
+                    Discover your target college and talk 1-on-1 with verified seniors. No bias, just real experience.
                   </p>
                 </>
               ) : (
                 <>
-                  <h1 className="heading-display text-4xl md:text-7xl font-black text-fg tracking-tight leading-[1.1]">
+                  <h1 className="heading-display text-3xl sm:text-5xl font-black text-fg tracking-tight leading-[1.12]">
                     Working <span className="gradient-text">Alumni Mentors.</span>
                   </h1>
-                  <p className="mt-6 text-lg md:text-xl text-muted leading-relaxed font-semibold max-w-2xl mx-auto">
-                    Connect 1-on-1 with verified corporate professionals for resume reviews, off-campus referrals, and honest tech career guidance.
+                  <p className="mt-3 text-sm sm:text-base text-muted leading-relaxed font-semibold max-w-xl mx-auto">
+                    Connect 1-on-1 with verified professionals for resume reviews, referrals, and career guidance.
                   </p>
                 </>
               )}
             </div>
 
-            {/* Premium Text Search Bar */}
-            <div className="mt-10 max-w-2xl mx-auto animate-fade-up delay-100">
-              <div className="relative group">
-                <span className="absolute left-5 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-primary transition-colors">
-                  <SearchIcon className="h-6 w-6" />
-                </span>
-                <input
-                  type="text"
-                  placeholder={
-                    activeTab === "colleges"
-                      ? "Search by college name, abbreviation (e.g. IITB), or city..."
-                      : "Search alumni by company (e.g. Google), job title, or name..."
-                  }
-                  className="w-full h-16 pl-14 pr-6 rounded-3xl border border-border/80 bg-surface outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all text-base sm:text-lg font-black text-fg shadow-card hover:border-primary/25"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
+            {/* Search + State Dropdown Row */}
+            <div className="mt-7 max-w-3xl mx-auto animate-fade-up delay-100">
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="relative flex-1 group">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-primary transition-colors">
+                    <SearchIcon className="h-5 w-5" />
+                  </span>
+                  <input
+                    type="text"
+                    placeholder={
+                      activeTab === "colleges"
+                        ? "Search college name, IIT/NIT/BITS, or city..."
+                        : "Search alumni by company, job title, or name..."
+                    }
+                    className="w-full h-13 pl-12 pr-4 rounded-2xl border border-border/80 bg-surface outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all text-sm sm:text-base font-bold text-fg shadow-xs hover:border-primary/30"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
+
+                {activeTab === "colleges" && (
+                  <select
+                    aria-label="Filter by State"
+                    value={stateFilter}
+                    onChange={(e) => setStateFilter(e.target.value)}
+                    className="h-13 px-4 rounded-2xl border border-border/80 bg-surface text-sm font-bold text-fg outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-xs cursor-pointer sm:w-52"
+                  >
+                    {statesList.map((state) => (
+                      <option key={state} value={state}>
+                        {state === "All" ? "All States / UTs" : state}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             </div>
 
-            {/* Dynamic Filter Hub */}
+            {/* Compact Filter Pills */}
             {activeTab === "colleges" ? (
-              <div className="mt-10 max-w-4xl mx-auto space-y-6 animate-fade-up delay-200">
-                {/* College Type Pills */}
-                <div className="flex flex-col items-center gap-3">
-                  <span className="text-[10px] font-black uppercase tracking-[0.25em] text-muted">College Type</span>
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {TYPES.map((type) => (
-                      <button
-                        key={type}
-                        onClick={() => setTypeFilter(type)}
-                        className={`px-6 py-2.5 rounded-full text-xs font-black tracking-wider transition-all duration-300 cursor-pointer uppercase ${
-                          typeFilter === type
-                            ? "bg-primary text-primary-fg border border-primary/20 shadow-xs font-bold"
-                            : "bg-surface border border-border text-muted hover:border-primary/40 hover:text-fg font-semibold"
-                        }`}
-                      >
-                        {type === "All" ? "All Types" : type}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* State Pills */}
-                <div className="flex flex-col items-center gap-3 w-full">
-                  <span className="text-[10px] font-black uppercase tracking-[0.25em] text-muted">Filter by State</span>
-                  <div className="flex gap-2 overflow-x-auto scrollbar-hide max-w-full py-2.5 px-4 justify-start w-full">
-                    {statesList.map((state) => (
-                      <button
-                        key={state}
-                        onClick={() => setStateFilter(state)}
-                        className={`px-5 py-2.5 rounded-full text-xs font-black tracking-wider transition-all duration-300 cursor-pointer flex-shrink-0 uppercase ${
-                          stateFilter === state
-                            ? "bg-primary text-primary-fg border border-primary/20 shadow-xs font-bold"
-                            : "bg-surface border border-border text-muted hover:border-primary/40 hover:text-fg font-semibold"
-                        }`}
-                      >
-                        {state === "All" ? "All States" : state}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
+              <div className="mt-5 max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-2 animate-fade-up delay-200">
+                {TYPES.map((type) => (
+                  <button
+                    key={type}
+                    onClick={() => setTypeFilter(type)}
+                    className={`px-4 py-2 rounded-full text-xs font-black tracking-wider transition-all duration-200 cursor-pointer uppercase ${
+                      typeFilter === type
+                        ? "bg-primary text-primary-fg border border-primary/20 shadow-xs"
+                        : "bg-surface border border-border text-muted hover:border-primary/40 hover:text-fg"
+                    }`}
+                  >
+                    {type === "All" ? "All Colleges" : type}
+                  </button>
+                ))}
                 {hasCollegeFilters && (
-                  <div className="text-center pt-2">
-                    <button
-                      onClick={clearCollegeFilters}
-                      className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-danger/20 bg-danger/5 hover:bg-danger/10 text-danger text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm"
-                    >
-                      Clear All Filters
-                    </button>
-                  </div>
+                  <button
+                    onClick={clearCollegeFilters}
+                    className="px-4 py-2 rounded-full border border-danger/25 bg-danger/5 hover:bg-danger/10 text-danger text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
+                  >
+                    Reset
+                  </button>
                 )}
               </div>
             ) : (
-              <div className="mt-10 max-w-4xl mx-auto space-y-5 animate-fade-up delay-200">
-                {/* Alumni Company Pills */}
-                <div className="flex flex-col items-center gap-3 w-full">
-                  <span className="text-[10px] font-black uppercase tracking-[0.25em] text-muted">Filter by Company</span>
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {companyPills.map((comp) => (
-                      <button
-                        key={comp}
-                        onClick={() => setCompanyFilter(comp)}
-                        className={`px-5 py-2.5 rounded-full text-xs font-black tracking-wider transition-all duration-300 cursor-pointer uppercase ${
-                          companyFilter === comp
-                            ? "bg-primary text-primary-fg border border-primary/20 shadow-xs font-bold"
-                            : "bg-surface border border-border text-muted hover:border-primary/40 hover:text-fg font-semibold"
-                        }`}
-                      >
-                        {comp}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
+              <div className="mt-5 max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-2 animate-fade-up delay-200">
+                {companyPills.map((comp) => (
+                  <button
+                    key={comp}
+                    onClick={() => setCompanyFilter(comp)}
+                    className={`px-4 py-2 rounded-full text-xs font-black tracking-wider transition-all duration-200 cursor-pointer uppercase ${
+                      companyFilter === comp
+                        ? "bg-primary text-primary-fg border border-primary/20 shadow-xs"
+                        : "bg-surface border border-border text-muted hover:border-primary/40 hover:text-fg"
+                    }`}
+                  >
+                    {comp}
+                  </button>
+                ))}
                 {hasAlumniFilters && (
-                  <div className="text-center pt-1">
-                    <button
-                      onClick={clearAlumniFilters}
-                      className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-danger/20 bg-danger/5 hover:bg-danger/10 text-danger text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm"
-                    >
-                      Clear Alumni Filters
-                    </button>
-                  </div>
+                  <button
+                    onClick={clearAlumniFilters}
+                    className="px-4 py-2 rounded-full border border-danger/25 bg-danger/5 hover:bg-danger/10 text-danger text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
+                  >
+                    Reset
+                  </button>
                 )}
               </div>
             )}
@@ -433,9 +420,9 @@ function Explore() {
                       <Button
                         variant="secondary"
                         className="rounded-full px-10 py-3.5 text-sm font-black tracking-wide border-border/80 hover:border-primary/40 shadow-xs cursor-pointer"
-                        onClick={() => setDisplayLimit((prev) => prev + 18)}
+                        onClick={() => setDisplayLimit(filteredColleges.length)}
                       >
-                        Load More Colleges ({filteredColleges.length - displayLimit} more)
+                        Load All Colleges ({filteredColleges.length - displayLimit} more)
                       </Button>
                     </div>
                   )}
